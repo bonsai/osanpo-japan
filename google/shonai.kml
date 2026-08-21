@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document><name>sanpo-japan shonai</name><open>1</open>
+<Placemark><name>WONDER</name><description>DJブース</description><Point><coordinates>139.830002,38.726772,0</coordinates></Point></Placemark>
+<Placemark><name>Music Lounge ネネ</name><description>ミュージックバー</description><Point><coordinates>139.834451,38.726648,0</coordinates></Point></Placemark>
+<Placemark><name>BAR BACKYARD</name><description>ミュージックバー</description><Point><coordinates>139.830938,38.738367,0</coordinates></Point></Placemark>
+<Placemark><name>BAR BACKYARD SECOND</name><description>ミュージックバー</description><Point><coordinates>139.830938,38.738367,0</coordinates></Point></Placemark>
+<Placemark><name>マデラ</name><description>バー</description><Point><coordinates>139.838086,38.739099,0</coordinates></Point></Placemark>
+<Placemark><name>BAR TRASH</name><description>ロック&ミュージックバー</description><Point><coordinates>139.838086,38.739099,0</coordinates></Point></Placemark>
+<Placemark><name>Music Bar LUX</name><description>DJバー</description><Point><coordinates>139.841458,38.920972,0</coordinates></Point></Placemark>
+<Placemark><name>SAKATA MUSIC FACTORY</name><description>ライブハウス</description><Point><coordinates>139.842364,38.92033,0</coordinates></Point></Placemark>
+<Placemark><name>Amusement Bar ZERO</name><description>アミューズメントバー</description><Point><coordinates>139.841458,38.920972,0</coordinates></Point></Placemark>
+<Placemark><name>cd-brain records</name><description>中古レコード</description><Point><coordinates>139.818219,38.719329,0</coordinates></Point></Placemark>
+<Placemark><name>なんだ屋</name><description>楽器店</description><Point><coordinates>139.835975,38.740049,0</coordinates></Point></Placemark>
+<Placemark><name>鳥海堂レコード店</name><description>レコード</description><Point><coordinates>139.841458,38.920972,0</coordinates></Point></Placemark>
+<Placemark><name>ハードオフ 酒田店</name><description>リサイクルショップ</description><Point><coordinates>139.84566,38.938195,0</coordinates></Point></Placemark>
+<Placemark><name>天然温泉 こまぎの湯</name><description>日帰り温泉</description><Point><coordinates>139.822265,38.712,0</coordinates></Point></Placemark>
+<Placemark><name>湯野浜温泉 上区公衆浴場</name><description>共同浴場</description><Point><coordinates>139.756491,38.775076,0</coordinates></Point></Placemark>
+<Placemark><name>湯野浜温泉 下区公衆浴場</name><description>共同浴場</description><Point><coordinates>139.756491,38.775076,0</coordinates></Point></Placemark>
+<Placemark><name>湯田川温泉 正面の湯</name><description>共同浴場</description><Point><coordinates>139.766495,38.696364,0</coordinates></Point></Placemark>
+<Placemark><name>あつみ温泉 正面湯</name><description>共同浴場</description><Point><coordinates>139.618002,38.613163,0</coordinates></Point></Placemark>
+<Placemark><name>あつみ温泉 湯之里公衆浴場</name><description>共同浴場</description><Point><coordinates>139.618002,38.613163,0</coordinates></Point></Placemark>
+<Placemark><name>やまぶし温泉 ゆぽか</name><description>日帰り温泉</description><Point><coordinates>139.875485,38.713934,0</coordinates></Point></Placemark>
+<Placemark><name>湯の台温泉 鳥海山荘</name><description>日帰り温泉</description><Point><coordinates>140.033422,39.017263,0</coordinates></Point></Placemark>
+<Placemark><name>辰ヶ湯温泉 辰ヶ湯旅館</name><description>一軒宿</description><Point><coordinates>139.976199,38.864301,0</coordinates></Point></Placemark>
+<Placemark><name>悠々の杜温泉 アイアイひらた</name><description>日帰り温泉</description><Point><coordinates>139.945679,38.904488,0</coordinates></Point></Placemark>
+<Placemark><name>なの花温泉 田田</name><description>日帰り温泉</description><Point><coordinates>139.853388,38.778262,0</coordinates></Point></Placemark>
+<Placemark><name>庄内町ギャラリー温泉 町湯</name><description>源泉かけ流し</description><Point><coordinates>139.911508,38.844224,0</coordinates></Point></Placemark>
+<Placemark><name>月山ワイン山ぶどう研究所</name><description></description><Point><coordinates>139.858,38.644,0</coordinates></Point></Placemark>
+<Placemark><name>冨士酒造</name><description></description><Point><coordinates>139.844,38.729,0</coordinates></Point></Placemark>
+<Placemark><name>加藤嘉八郎酒造</name><description></description><Point><coordinates>139.842,38.729,0</coordinates></Point></Placemark>
+<Placemark><name>初孫酒造資料館「蔵探訪館」</name><description></description><Point><coordinates>139.843,38.895,0</coordinates></Point></Placemark>
+<Placemark><name>楯の川酒造</name><description></description><Point><coordinates>139.95,38.9,0</coordinates></Point></Placemark>
+</Document></kml>

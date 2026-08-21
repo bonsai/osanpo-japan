@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document><name>sanpo-japan hamamatsu</name><open>1</open>
+<Placemark><name>JAZZ SPOT analog.</name><description>JBLスピーカーとMcIntoshアンプでレコードを楽しめるジャズバー。</description><Point><coordinates>137.7316,34.7077,0</coordinates></Point></Placemark>
+<Placemark><name>Jazz In B♭</name><description>老舗のジャズ喫茶。ライブもあり、ジャズファンには定番。</description><Point><coordinates>137.72,34.725,0</coordinates></Point></Placemark>
+<Placemark><name>Hermit Dolphin（ハァーミットドルフィン）</name><description>JBL4344と自作真空管アンプの暖かく奥行きのあるサウンド。不定期ライブも開催。</description><Point><coordinates>137.7316,34.7077,0</coordinates></Point></Placemark>
+<Placemark><name>たけし文化センター連尺町</name><description>アートと福祉が交わる拠点。音楽スタジオ、図書館カフェを併設。</description><Point><coordinates>137.734,34.7105,0</coordinates></Point></Placemark>
+<Placemark><name>overdub</name><description>天神町の音楽バー・ライブスペース。DJイベントやライブ会場。</description><Point><coordinates>137.73,34.712,0</coordinates></Point></Placemark>
+<Placemark><name>Planet Cafe</name><description>1995年創業の浜松を代表するクラブ／ライブスペース。</description><Point><coordinates>137.729,34.711,0</coordinates></Point></Placemark>
+<Placemark><name>手打ち蕎麦 naru</name><description>自家製粉の手打ち蕎麦店。店内でライブやイベントも開催。</description><Point><coordinates>137.7335,34.7071,0</coordinates></Point></Placemark>
+<Placemark><name>かじまちの湯 SPA SOLANI</name><description>浜松駅から443mの駅前サウナ。100℃高温サウナ、水風呂16〜17℃。カプセルホテル・ネットカフェ併設。</description><Point><coordinates>137.732,34.7065,0</coordinates></Point></Placemark>
+<Placemark><name>湯風景しおり</name><description>百坪超の野天風呂が名物。漢方薬草サウナ、ロウリュあり。図書コーナー完備。</description><Point><coordinates>137.742,34.714,0</coordinates></Point></Placemark>
+<Placemark><name>和合の湯</name><description>地域密着スーパー銭湯。約90℃ドライサウナ、キリン型スライドで子供にも人気。</description><Point><coordinates>137.72,34.705,0</coordinates></Point></Placemark>
+</Document></kml>

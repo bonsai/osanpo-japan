@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document><name>sanpo-japan niiza</name><open>1</open>
+<Placemark><name>マクドナルド 新座ライフ店</name><description></description><Point><coordinates>139.5585,35.8035,0</coordinates></Point></Placemark>
+<Placemark><name>マクドナルド 254和光店</name><description></description><Point><coordinates>139.6088,35.7886,0</coordinates></Point></Placemark>
+<Placemark><name>マクドナルド 笹目通り和光店</name><description></description><Point><coordinates>139.6165,35.7856,0</coordinates></Point></Placemark>
+<Placemark><name>ローソン 新座野火止五丁目</name><description></description><Point><coordinates>139.5637,35.7932,0</coordinates></Point></Placemark>
+<Placemark><name>新座市立中央図書館</name><description></description><Point><coordinates>139.5651,35.7934,0</coordinates></Point></Placemark>
+<Placemark><name>新座市役所</name><description></description><Point><coordinates>139.5654,35.7936,0</coordinates></Point></Placemark>
+</Document></kml>
