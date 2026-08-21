@@ -40,9 +40,13 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#0f0f23;color
 .tl .desc{font-size:.76rem;color:#999;line-height:1.6}
 .tl .desc a{color:#8fd3ff}
 /* ---- external links ---- */
-.extlinks{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:10px}
+.extlinks{display:flex;flex-wrap:wrap;gap:10px}
 .extlinks a{font-size:.78rem;color:#e9c46a;border:1px solid #6f6420;border-radius:999px;padding:7px 14px;text-decoration:none;background:#1a1a2e}
 .extlinks a:hover{background:#2a2a45;color:#fff}
+.linkgroup{margin-bottom:20px}
+.linkgroup:last-child{margin-bottom:0}
+.linkgroup-title{font-size:.74rem;color:#8fd3ff;font-weight:700;margin-bottom:8px;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.linkgroup-title::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#e94560;flex-shrink:0}
 footer{text-align:center;padding:30px;color:#555;font-size:.7rem;border-top:1px solid #222;margin-top:30px}
 </style>
 </head>
@@ -163,20 +167,45 @@ footer{text-align:center;padding:30px;color:#555;font-size:.7rem;border-top:1px 
 </div>
 
 <div class="section">
-  <h2>🔗 外部リンク <span class="badge">Links</span></h2>
-  <div class="extlinks">
-    <a href="https://bonsai.github.io/shonai-dj-guide/" target="_blank">📱 庄内 PWA版（オフライン可）</a>
-    <a href="https://github.com/bonsai/shonai-dj-guide" target="_blank">📦 shonai-dj-guide リポジトリ</a>
-    <a href="https://github.com/bonsai/niiza-charge-map" target="_blank">📦 niiza-charge-map（旧単独アプリ）</a>
-    <a href="https://mokkedano.net/" target="_blank">🏔 やまがた庄内観光サイト</a>
-    <a href="https://www.tsuruokakanko.com/" target="_blank">🏛 つるおか観光ナビ</a>
-    <a href="https://sakata-kankou.com/" target="_blank">⛵ 酒田さんぽ</a>
+  <h2>🔗 外部リンク <span class="badge">Links / 関心別</span></h2>
+
+  <div class="linkgroup">
+    <div class="linkgroup-title">🦢 庄内エリア（DJ・レコード・温泉・酒蔵・観光）</div>
+    <div class="extlinks">
+      <a href="https://mokkedano.net/" target="_blank">🏔 やまがた庄内観光サイト</a>
+      <a href="https://www.tsuruokakanko.com/" target="_blank">🏛 つるおか観光ナビ</a>
+      <a href="https://sakata-kankou.com/" target="_blank">⛵ 酒田さんぽ</a>
+      <a href="https://bonsai.github.io/shonai-dj-guide/" target="_blank">📱 庄内 PWA版（オフライン可）</a>
+      <a href="https://github.com/bonsai/shonai-dj-guide" target="_blank">📦 shonai-dj-guide リポジトリ</a>
+    </div>
+  </div>
+
+  <div class="linkgroup">
+    <div class="linkgroup-title">🔌 新座・和光（PC充電スポット）</div>
+    <div class="extlinks">
+      <a href="https://github.com/bonsai/niiza-charge-map" target="_blank">📦 niiza-charge-map（旧単独アプリ）</a>
+      <a href="https://www.city.niiza.lg.jp/" target="_blank">🏛 新座市公式</a>
+      <a href="https://www.city.wako.lg.jp/" target="_blank">🏛 和光市公式</a>
+    </div>
+  </div>
+
+  <div class="linkgroup">
+    <div class="linkgroup-title">🍜 新宿（開発中）</div>
+    <div class="extlinks">
+      <a href="https://github.com/bonsai/shinjuku-lunch" target="_blank">🍜 shinjuku-lunch（ランチナビ）</a>
+      <a href="https://github.com/bonsai/shinjuku-eiga" target="_blank">🎬 shinjuku-eiga（ミニシアターSNS）</a>
+    </div>
   </div>
 </div>
 
 <div class="section">
   <h2>📜 開発ヒストリー <span class="badge">History / 最新順</span></h2>
   <div class="timeline">
+    <div class="tl">
+      <div class="date">2026-08-22</div>
+      <div class="title">🔗 外部リンクを関心別に再編</div>
+      <div class="desc">リンクは「意味的に近いもの同士」で並べる方針に変更。エリア（庄内／新座・和光／新宿）ごとにグループ化し、エリア全体の観光サイト→市ごと→アプリ版の順に整列。人間の評価は関心の近さで決まるため。</div>
+    </div>
     <div class="tl">
       <div class="date">2026-08-22</div>
       <div class="title">🏛 自治体別インデックス化＋外部リンク化</div>
