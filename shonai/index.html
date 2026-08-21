@@ -46,7 +46,19 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color
 .fab:active{transform:scale(.95)}
 
 /* Legend — top-right, below header */
-#legend{position:fixed;top:50px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+
+/* Municipality filter bar */
+#munibar{position:fixed;top:44px;left:0;right:0;z-index:998;background:#16213eee;backdrop-filter:blur(6px);display:flex;gap:6px;padding:7px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #333}
+#munibar::-webkit-scrollbar{display:none}
+.mchip{flex:0 0 auto;font-size:.7rem;padding:5px 12px;border-radius:999px;background:#1a1a2e;border:1px solid #444;color:#aaa;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mchip.on{background:#e94560;color:#fff;border-color:#e94560}
+/* External links in sheet */
+#links{padding:4px 14px 16px}
+#links h3{font-size:.8rem;color:#e94560;margin:12px 0 8px;border-bottom:1px solid #333;padding-bottom:4px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px}
+.lrow a{font-size:.72rem;color:#e9c46a;border:1px solid #6f6420;border-radius:999px;padding:6px 12px;text-decoration:none;background:#1a1a2e}
+.lrow a:hover{background:#2a2a45;color:#fff}
+#legend{position:fixed;top:88px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .legend-chip{background:#16213ecc;border-radius:12px;padding:2px 8px;font-size:.55rem;display:flex;align-items:center;gap:3px;backdrop-filter:blur(4px);border:1px solid #333}
 .legend-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 
@@ -58,7 +70,7 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color
   #panel .handle{display:none}
   #detail{padding:16px}
   .fab{bottom:20px;right:20px}
-  #legend{top:60px;right:10px}
+  #legend{top:92px;right:10px}
   .legend-chip{font-size:.6rem;padding:3px 10px;flex-direction:row}
 }
 </style>
@@ -70,6 +82,13 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color
     <h1>庄内 音楽・レコード・温泉・酒マップ</h1>
     <span>鶴岡・酒田・三川・庄内の DJバー・レコード・温泉・酒蔵 spots（車周遊推奨）</span>
   </div>
+</div>
+<div id="munibar">
+  <span class="mchip on" data-m="all" onclick="setMuni('all')">すべて</span>
+  <span class="mchip" data-m="tsuruoka" onclick="setMuni('tsuruoka')">鶴岡市</span>
+  <span class="mchip" data-m="sakata" onclick="setMuni('sakata')">酒田市</span>
+  <span class="mchip" data-m="mikawa" onclick="setMuni('mikawa')">三川町</span>
+  <span class="mchip" data-m="shonai" onclick="setMuni('shonai')">庄内町</span>
 </div>
 
 <div id="legend">
@@ -88,46 +107,56 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color
   <div class="sheet-body">
     <div id="list">
 <h3>🎵 ライブ・DJバー</h3>
-<div class="spot" onclick="select('wonder')"><div class="name">★ WONDER</div><div class="walk">鶴岡駅から車で約5分（本町・銀座通り）</div><div class="hl">DJブース</div></div>
-<div class="spot" onclick="select('nene')"><div class="name">Music Lounge ネネ</div><div class="walk">鶴岡駅から徒歩圏（昭和町）</div><div class="hl">ミュージックバー</div></div>
-<div class="spot" onclick="select('backyard')"><div class="name">BAR BACKYARD</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
-<div class="spot" onclick="select('backyard2')"><div class="name">BAR BACKYARD SECOND</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
-<div class="spot" onclick="select('madera')"><div class="name">マデラ</div><div class="walk">鶴岡駅から徒歩1分</div><div class="hl">バー</div></div>
-<div class="spot" onclick="select('trash')"><div class="name">BAR TRASH</div><div class="walk">鶴岡駅から徒歩約5分（末広町）</div><div class="hl">ロック&ミュージックバー</div></div>
-<div class="spot" onclick="select('lux')"><div class="name">Music Bar LUX</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">DJバー</div></div>
-<div class="spot" onclick="select('musicfactory')"><div class="name">SAKATA MUSIC FACTORY</div><div class="walk">酒田駅から徒歩約10分（相生町）</div><div class="hl">ライブハウス</div></div>
-<div class="spot" onclick="select('zero')"><div class="name">Amusement Bar ZERO</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">アミューズメントバー</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('wonder')"><div class="name">★ WONDER</div><div class="walk">鶴岡駅から車で約5分（本町・銀座通り）</div><div class="hl">DJブース</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('nene')"><div class="name">Music Lounge ネネ</div><div class="walk">鶴岡駅から徒歩圏（昭和町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('backyard')"><div class="name">BAR BACKYARD</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('backyard2')"><div class="name">BAR BACKYARD SECOND</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('madera')"><div class="name">マデラ</div><div class="walk">鶴岡駅から徒歩1分</div><div class="hl">バー</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('trash')"><div class="name">BAR TRASH</div><div class="walk">鶴岡駅から徒歩約5分（末広町）</div><div class="hl">ロック&ミュージックバー</div></div>
+<div class="spot" data-muni="sakata" onclick="select('lux')"><div class="name">Music Bar LUX</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">DJバー</div></div>
+<div class="spot" data-muni="sakata" onclick="select('musicfactory')"><div class="name">SAKATA MUSIC FACTORY</div><div class="walk">酒田駅から徒歩約10分（相生町）</div><div class="hl">ライブハウス</div></div>
+<div class="spot" data-muni="sakata" onclick="select('zero')"><div class="name">Amusement Bar ZERO</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">アミューズメントバー</div></div>
 <h3>💿 レコード・オーディオ</h3>
-<div class="spot" onclick="select('cdbrain')"><div class="name">cd-brain records</div><div class="walk">鶴岡駅から車で約10分（美原町）</div><div class="hl">中古レコード</div></div>
-<div class="spot" onclick="select('nandaya')"><div class="name">なんだ屋</div><div class="walk">鶴岡駅裏（駅から徒歩約3分）</div><div class="hl">楽器店</div></div>
-<div class="spot" onclick="select('marumoto')"><div class="name">鳥海堂レコード店</div><div class="walk">酒田駅から徒歩約13分（中町）</div><div class="hl">レコード</div></div>
-<div class="spot" onclick="select('hardoff')"><div class="name">ハードオフ 酒田店</div><div class="walk">酒田駅から徒歩約23分（ゆたか）</div><div class="hl">リサイクルショップ</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('cdbrain')"><div class="name">cd-brain records</div><div class="walk">鶴岡駅から車で約10分（美原町）</div><div class="hl">中古レコード</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('nandaya')"><div class="name">なんだ屋</div><div class="walk">鶴岡駅裏（駅から徒歩約3分）</div><div class="hl">楽器店</div></div>
+<div class="spot" data-muni="sakata" onclick="select('marumoto')"><div class="name">鳥海堂レコード店</div><div class="walk">酒田駅から徒歩約13分（中町）</div><div class="hl">レコード</div></div>
+<div class="spot" data-muni="sakata" onclick="select('hardoff')"><div class="name">ハードオフ 酒田店</div><div class="walk">酒田駅から徒歩約23分（ゆたか）</div><div class="hl">リサイクルショップ</div></div>
 <h3>🍷 ワイン・酒蔵</h3>
-<div class="spot" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl"></div></div>
-<div class="spot" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
-<div class="spot" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
-<div class="spot" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl"></div></div>
-<div class="spot" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl"></div></div>
-<div class="spot" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl">全国でも珍しいJA系ワイナリー。山形県産ぶどうを中心に月山の</div></div>
-<div class="spot" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「栄光富士」「心鍵」の酒蔵。辛口でキレのある純米吟醸はワイン</div></div>
-<div class="spot" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「ささの舞」の酒蔵。大山の酒蔵群の一角を占め、竹林に囲まれた</div></div>
-<div class="spot" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl">銘酒「初孫」の東北銘醸に併設された資料館。酒造りの工程をパネ</div></div>
-<div class="spot" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl">「楯野川」の酒蔵。全量純米大吟醸にこだわるフルーティな酒質で</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl"></div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
+<div class="spot" data-muni="sakata" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl"></div></div>
+<div class="spot" data-muni="sakata" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl"></div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl">全国でも珍しいJA系ワイナリー。山形県産ぶどうを中心に月山の</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「栄光富士」「心鍵」の酒蔵。辛口でキレのある純米吟醸はワイン</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「ささの舞」の酒蔵。大山の酒蔵群の一角を占め、竹林に囲まれた</div></div>
+<div class="spot" data-muni="sakata" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl">銘酒「初孫」の東北銘醸に併設された資料館。酒造りの工程をパネ</div></div>
+<div class="spot" data-muni="sakata" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl">「楯野川」の酒蔵。全量純米大吟醸にこだわるフルーティな酒質で</div></div>
 <h3>♨️ 温泉</h3>
-<div class="spot" onclick="select('komaginoyu')"><div class="name">天然温泉 こまぎの湯</div><div class="walk">山形道 鶴岡ICから車で約5分</div><div class="hl">日帰り温泉</div></div>
-<div class="spot" onclick="select('yunohama_kami')"><div class="name">湯野浜温泉 上区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
-<div class="spot" onclick="select('yunohama_shimo')"><div class="name">湯野浜温泉 下区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
-<div class="spot" onclick="select('yudagawa_syomen')"><div class="name">湯田川温泉 正面の湯</div><div class="walk">鶴岡駅から湯田川温泉行バス約30分</div><div class="hl">共同浴場</div></div>
-<div class="spot" onclick="select('atsumi_syomen')"><div class="name">あつみ温泉 正面湯</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
-<div class="spot" onclick="select('atsumi_yunosato')"><div class="name">あつみ温泉 湯之里公衆浴場</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
-<div class="spot" onclick="select('yupoka')"><div class="name">やまぶし温泉 ゆぽか</div><div class="walk">鶴岡駅から羽黒山方面バス約20分（ゆぽか下車）</div><div class="hl">日帰り温泉</div></div>
-<div class="spot" onclick="select('chokaisanso')"><div class="name">湯の台温泉 鳥海山荘</div><div class="walk">酒田駅から車で約40分（鳥海山麓）</div><div class="hl">日帰り温泉</div></div>
-<div class="spot" onclick="select('tatsugayu')"><div class="name">辰ヶ湯温泉 辰ヶ湯旅館</div><div class="walk">車推奨（酒田市山間部）</div><div class="hl">一軒宿</div></div>
-<div class="spot" onclick="select('aiaihirata')"><div class="name">悠々の杜温泉 アイアイひらた</div><div class="walk">酒田駅から車で約25分（平田地区）</div><div class="hl">日帰り温泉</div></div>
-<div class="spot" onclick="select('tada')"><div class="name">なの花温泉 田田</div><div class="walk">鶴岡駅から定期バス約15分（田田前下車）</div><div class="hl">日帰り温泉</div></div>
-<div class="spot" onclick="select('machiyu')"><div class="name">庄内町ギャラリー温泉 町湯</div><div class="walk">JR余目駅から車で約5分</div><div class="hl">源泉かけ流し</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('komaginoyu')"><div class="name">天然温泉 こまぎの湯</div><div class="walk">山形道 鶴岡ICから車で約5分</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('yunohama_kami')"><div class="name">湯野浜温泉 上区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('yunohama_shimo')"><div class="name">湯野浜温泉 下区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('yudagawa_syomen')"><div class="name">湯田川温泉 正面の湯</div><div class="walk">鶴岡駅から湯田川温泉行バス約30分</div><div class="hl">共同浴場</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('atsumi_syomen')"><div class="name">あつみ温泉 正面湯</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('atsumi_yunosato')"><div class="name">あつみ温泉 湯之里公衆浴場</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
+<div class="spot" data-muni="tsuruoka" onclick="select('yupoka')"><div class="name">やまぶし温泉 ゆぽか</div><div class="walk">鶴岡駅から羽黒山方面バス約20分（ゆぽか下車）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" data-muni="sakata" onclick="select('chokaisanso')"><div class="name">湯の台温泉 鳥海山荘</div><div class="walk">酒田駅から車で約40分（鳥海山麓）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" data-muni="sakata" onclick="select('tatsugayu')"><div class="name">辰ヶ湯温泉 辰ヶ湯旅館</div><div class="walk">車推奨（酒田市山間部）</div><div class="hl">一軒宿</div></div>
+<div class="spot" data-muni="sakata" onclick="select('aiaihirata')"><div class="name">悠々の杜温泉 アイアイひらた</div><div class="walk">酒田駅から車で約25分（平田地区）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" data-muni="mikawa" onclick="select('tada')"><div class="name">なの花温泉 田田</div><div class="walk">鶴岡駅から定期バス約15分（田田前下車）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" data-muni="shonai" onclick="select('machiyu')"><div class="name">庄内町ギャラリー温泉 町湯</div><div class="walk">JR余目駅から車で約5分</div><div class="hl">源泉かけ流し</div></div>
     </div>
     <div id="detail"></div>
+
+    <div id="links">
+      <h3>🔗 外部リンク</h3>
+      <div class="lrow">
+        <a href="https://www.tsuruokakanko.com/" target="_blank">つるおか観光ナビ</a>
+        <a href="https://sakata-kankou.com/" target="_blank">酒田さんぽ</a>
+        <a href="https://mokkedano.net/" target="_blank">やまがた庄内観光</a>
+        <a href="https://bonsai.github.io/shonai-dj-guide/" target="_blank">PWA版（オフライン可）</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -136,6 +165,7 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color
 <script>
 const DATA = {
   wonder: {
+    muni:'tsuruoka',
     name:'WONDER（★おすすめ）',lat:38.726772,lng:139.830002,
     addr:'山形県鶴岡市本町1丁目4-35 1階',walk:'鶴岡駅から車で約5分（本町・銀座通り）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -144,6 +174,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.726772,139.830002&z=17&hl=ja'
   },
   nene: {
+    muni:'tsuruoka',
     name:'Music Lounge ネネ',lat:38.726648,lng:139.834451,
     addr:'山形県鶴岡市昭和町12-60 MKビル2F',walk:'鶴岡駅から徒歩圏（昭和町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -152,6 +183,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.726648,139.834451&z=17&hl=ja'
   },
   backyard: {
+    muni:'tsuruoka',
     name:'BAR BACKYARD',lat:38.738367,lng:139.830938,
     addr:'山形県鶴岡市錦町13-5 ヤマザキビル2F',walk:'鶴岡駅から徒歩約5分（錦町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -160,6 +192,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.738367,139.830938&z=17&hl=ja'
   },
   backyard2: {
+    muni:'tsuruoka',
     name:'BAR BACKYARD SECOND',lat:38.738367,lng:139.830938,
     addr:'山形県鶴岡市錦町12-1 2階',walk:'鶴岡駅から徒歩約5分（錦町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -168,6 +201,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.738367,139.830938&z=17&hl=ja'
   },
   madera: {
+    muni:'tsuruoka',
     name:'マデラ',lat:38.739099,lng:139.838086,
     addr:'山形県鶴岡市末広町6-5 2F',walk:'鶴岡駅から徒歩1分',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -176,6 +210,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.739099,139.838086&z=17&hl=ja'
   },
   trash: {
+    muni:'tsuruoka',
     name:'BAR TRASH',lat:38.739099,lng:139.838086,
     addr:'山形県鶴岡市末広町11-47',walk:'鶴岡駅から徒歩約5分（末広町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -184,6 +219,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.739099,139.838086&z=17&hl=ja'
   },
   lux: {
+    muni:'sakata',
     name:'Music Bar LUX',lat:38.920972,lng:139.841458,
     addr:'山形県酒田市中町3丁目4-28 北村ビル2F',walk:'酒田駅から徒歩約17分（中町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -192,6 +228,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
   },
   musicfactory: {
+    muni:'sakata',
     name:'SAKATA MUSIC FACTORY',lat:38.92033,lng:139.842364,
     addr:'山形県酒田市相生町2-1-6',walk:'酒田駅から徒歩約10分（相生町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -200,6 +237,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.92033,139.842364&z=17&hl=ja'
   },
   zero: {
+    muni:'sakata',
     name:'Amusement Bar ZERO',lat:38.920972,lng:139.841458,
     addr:'山形県酒田市中町3-2-8 阿部興産ビルB1',walk:'酒田駅から徒歩約17分（中町）',
     cat:'ライブ・DJバー',color:'#ff9800',
@@ -208,6 +246,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
   },
   cdbrain: {
+    muni:'tsuruoka',
     name:'cd-brain records',lat:38.719329,lng:139.818219,
     addr:'山形県鶴岡市美原町5-57',walk:'鶴岡駅から車で約10分（美原町）',
     cat:'レコード・オーディオ',color:'#9c27b0',
@@ -216,6 +255,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.719329,139.818219&z=17&hl=ja'
   },
   nandaya: {
+    muni:'tsuruoka',
     name:'なんだ屋',lat:38.740049,lng:139.835975,
     addr:'山形県鶴岡市（鶴岡駅裏）',walk:'鶴岡駅裏（駅から徒歩約3分）',
     cat:'レコード・オーディオ',color:'#9c27b0',
@@ -224,6 +264,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.740049,139.835975&z=17&hl=ja'
   },
   marumoto: {
+    muni:'sakata',
     name:'鳥海堂レコード店',lat:38.920972,lng:139.841458,
     addr:'山形県酒田市中町1丁目4-11',walk:'酒田駅から徒歩約13分（中町）',
     cat:'レコード・オーディオ',color:'#9c27b0',
@@ -232,6 +273,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
   },
   hardoff: {
+    muni:'sakata',
     name:'ハードオフ 酒田店',lat:38.938195,lng:139.84566,
     addr:'山形県酒田市ゆたか2-1-10',walk:'酒田駅から徒歩約23分（ゆたか）',
     cat:'レコード・オーディオ',color:'#9c27b0',
@@ -240,6 +282,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.938195,139.84566&z=17&hl=ja'
   },
   komaginoyu: {
+    muni:'tsuruoka',
     name:'天然温泉 こまぎの湯',lat:38.712,lng:139.822265,
     addr:'山形県鶴岡市日枝字小真木原88-1',walk:'山形道 鶴岡ICから車で約5分',
     cat:'温泉',color:'#00bcd4',
@@ -248,6 +291,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.712,139.822265&z=17&hl=ja'
   },
   yunohama_kami: {
+    muni:'tsuruoka',
     name:'湯野浜温泉 上区公衆浴場',lat:38.775076,lng:139.756491,
     addr:'山形県鶴岡市湯野浜一丁目6-1',walk:'鶴岡駅からバス約40分（湯野浜温泉行）',
     cat:'温泉',color:'#00bcd4',
@@ -256,6 +300,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.775076,139.756491&z=17&hl=ja'
   },
   yunohama_shimo: {
+    muni:'tsuruoka',
     name:'湯野浜温泉 下区公衆浴場',lat:38.775076,lng:139.756491,
     addr:'山形県鶴岡市湯野浜1-1-7 コスパ内',walk:'鶴岡駅からバス約40分（湯野浜温泉行）',
     cat:'温泉',color:'#00bcd4',
@@ -264,6 +309,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.775076,139.756491&z=17&hl=ja'
   },
   yudagawa_syomen: {
+    muni:'tsuruoka',
     name:'湯田川温泉 正面の湯',lat:38.696364,lng:139.766495,
     addr:'山形県鶴岡市湯田川温泉（九兵衛旅館前）',walk:'鶴岡駅から湯田川温泉行バス約30分',
     cat:'温泉',color:'#00bcd4',
@@ -272,6 +318,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.696364,139.766495&z=17&hl=ja'
   },
   atsumi_syomen: {
+    muni:'tsuruoka',
     name:'あつみ温泉 正面湯',lat:38.613163,lng:139.618002,
     addr:'山形県鶴岡市湯温海（あつみ温泉街）',walk:'JRあつみ温泉駅からバス約7分',
     cat:'温泉',color:'#00bcd4',
@@ -280,6 +327,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.613163,139.618002&z=17&hl=ja'
   },
   atsumi_yunosato: {
+    muni:'tsuruoka',
     name:'あつみ温泉 湯之里公衆浴場',lat:38.613163,lng:139.618002,
     addr:'山形県鶴岡市湯温海（あつみ温泉街）',walk:'JRあつみ温泉駅からバス約7分',
     cat:'温泉',color:'#00bcd4',
@@ -288,6 +336,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.613163,139.618002&z=17&hl=ja'
   },
   yupoka: {
+    muni:'tsuruoka',
     name:'やまぶし温泉 ゆぽか',lat:38.713934,lng:139.875485,
     addr:'山形県鶴岡市羽黒町後田字谷地田188',walk:'鶴岡駅から羽黒山方面バス約20分（ゆぽか下車）',
     cat:'温泉',color:'#00bcd4',
@@ -296,6 +345,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.713934,139.875485&z=17&hl=ja'
   },
   chokaisanso: {
+    muni:'sakata',
     name:'湯の台温泉 鳥海山荘',lat:39.017263,lng:140.033422,
     addr:'山形県酒田市草津湯ノ台66-1',walk:'酒田駅から車で約40分（鳥海山麓）',
     cat:'温泉',color:'#00bcd4',
@@ -304,6 +354,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=39.017263,140.033422&z=17&hl=ja'
   },
   tatsugayu: {
+    muni:'sakata',
     name:'辰ヶ湯温泉 辰ヶ湯旅館',lat:38.864301,lng:139.976199,
     addr:'山形県酒田市土渕湯之沢56',walk:'車推奨（酒田市山間部）',
     cat:'温泉',color:'#00bcd4',
@@ -312,6 +363,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.864301,139.976199&z=17&hl=ja'
   },
   aiaihirata: {
+    muni:'sakata',
     name:'悠々の杜温泉 アイアイひらた',lat:38.904488,lng:139.945679,
     addr:'山形県酒田市山楯字南山32-4',walk:'酒田駅から車で約25分（平田地区）',
     cat:'温泉',color:'#00bcd4',
@@ -320,6 +372,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.904488,139.945679&z=17&hl=ja'
   },
   tada: {
+    muni:'mikawa',
     name:'なの花温泉 田田',lat:38.778262,lng:139.853388,
     addr:'山形県東田川郡三川町大字横山堤172-1',walk:'鶴岡駅から定期バス約15分（田田前下車）',
     cat:'温泉',color:'#00bcd4',
@@ -328,6 +381,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.778262,139.853388&z=17&hl=ja'
   },
   machiyu: {
+    muni:'shonai',
     name:'庄内町ギャラリー温泉 町湯',lat:38.844224,lng:139.911508,
     addr:'山形県東田川郡庄内町余目字土堤下35番地2',walk:'JR余目駅から車で約5分',
     cat:'温泉',color:'#00bcd4',
@@ -336,6 +390,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.844224,139.911508&z=17&hl=ja'
   },
   gassanwine: {
+    muni:'tsuruoka',
     name:'月山ワイン山ぶどう研究所',lat:38.644,lng:139.858,
     addr:'山形県鶴岡市越中山字名平3-1',walk:'鶴岡駅から車で約20分（越中山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -344,6 +399,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.644,139.858&z=17&hl=ja'
   },
   fujishuzo: {
+    muni:'tsuruoka',
     name:'冨士酒造',lat:38.729,lng:139.844,
     addr:'山形県鶴岡市大山3丁目32番48号',walk:'鶴岡駅から車で約10分（大山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -352,6 +408,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.729,139.844&z=17&hl=ja'
   },
   katohk: {
+    muni:'tsuruoka',
     name:'加藤嘉八郎酒造',lat:38.729,lng:139.842,
     addr:'山形県鶴岡市大山三丁目1-38',walk:'鶴岡駅から車で約10分（大山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -360,6 +417,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.729,139.842&z=17&hl=ja'
   },
   hatsuhana: {
+    muni:'sakata',
     name:'初孫酒造資料館「蔵探訪館」',lat:38.895,lng:139.843,
     addr:'山形県酒田市十里塚字村東山125-3',walk:'酒田駅から車で約15分（十里塚）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -368,6 +426,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.895,139.843&z=17&hl=ja'
   },
   tatenokawa: {
+    muni:'sakata',
     name:'楯の川酒造',lat:38.9,lng:139.95,
     addr:'山形県酒田市山楯字清水田27',walk:'酒田駅から車で約20分（山楯）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -376,6 +435,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.9,139.95&z=17&hl=ja'
   },
   gassanwine: {
+    muni:'tsuruoka',
     name:'月山ワイン山ぶどう研究所',lat:38.644,lng:139.858,
     addr:'山形県鶴岡市越中山字名平3-1',walk:'鶴岡駅から車で約20分（越中山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -384,6 +444,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.644,139.858&z=17&hl=ja'
   },
   fujishuzo: {
+    muni:'tsuruoka',
     name:'冨士酒造',lat:38.729,lng:139.844,
     addr:'山形県鶴岡市大山3丁目32番48号',walk:'鶴岡駅から車で約10分（大山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -392,6 +453,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.729,139.844&z=17&hl=ja'
   },
   katohk: {
+    muni:'tsuruoka',
     name:'加藤嘉八郎酒造',lat:38.729,lng:139.842,
     addr:'山形県鶴岡市大山三丁目1-38',walk:'鶴岡駅から車で約10分（大山）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -400,6 +462,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.729,139.842&z=17&hl=ja'
   },
   hatsuhana: {
+    muni:'sakata',
     name:'初孫酒造資料館「蔵探訪館」',lat:38.895,lng:139.843,
     addr:'山形県酒田市十里塚字村東山125-3',walk:'酒田駅から車で約15分（十里塚）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -408,6 +471,7 @@ const DATA = {
     url:'https://maps.google.com/maps?q=38.895,139.843&z=17&hl=ja'
   },
   tatenokawa: {
+    muni:'sakata',
     name:'楯の川酒造',lat:38.9,lng:139.95,
     addr:'山形県酒田市山楯字清水田27',walk:'酒田駅から車で約20分（山楯）',
     cat:'ワイン・酒蔵',color:'#4caf50',
@@ -468,6 +532,13 @@ function showDetail(hash){
     `<span class="d-tag" style="background:${s.color}33;color:${s.color};border:1px solid ${s.color}">${s.cat}</span>`
   ];
   if(s.temp) tags.push(`<span class="d-tag" style="background:#00bcd433;color:#00bcd4;border:1px solid #00bcd4">${s.temp}</span>`);
+  if(s.tags) s.tags.forEach(t=>{
+    let c='#e9c46a';
+    if(/wifi/i.test(t)) c='#2a9d8f';
+    else if(/24/i.test(t)) c='#e63946';
+    else if(/無料|free/i.test(t)) c='#38b000';
+    tags.push(`<span class="d-tag" style="background:${c}33;color:${c};border:1px solid ${c}">${t}</span>`);
+  });
   document.getElementById('detail').innerHTML = `
     <div class="back" onclick="backToList()">← 一覧に戻る</div>
     <div class="d-name">${s.name}</div>
@@ -499,9 +570,11 @@ function backToList(){
 });
 
 // Spot markers
+const markers = {};
 Object.entries(DATA).forEach(([hash,s])=>{
-  const size = hash==='tournez' ? 36 : 30;
+  const size = hash==='wonder' ? 36 : 30;
   const marker = L.marker([s.lat,s.lng],{icon:icon(s.color,size)}).addTo(map);
+  markers[hash]=marker;
   marker.on('click',()=>{
     location.hash = hash;
     map.flyTo([s.lat,s.lng],17,{duration:.8});
@@ -514,10 +587,27 @@ Object.entries(DATA).forEach(([hash,s])=>{
   });
 });
 
+
+// Municipality filter
+let muniFilter='all';
+const MUNIS=['all','tsuruoka','sakata','mikawa','shonai'];
+function setMuni(m){
+  muniFilter=m;
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));
+  document.querySelectorAll('.spot').forEach(el=>{
+    el.style.display=(m==='all'||el.dataset.muni===m)?'':'none';
+  });
+  Object.entries(DATA).forEach(([h,s])=>{
+    const show=(m==='all'||s.muni===m);
+    if(markers[h]) markers[h].setOpacity(show?1:0);
+  });
+}
+
 // Hash routing
 function handleHash(){
   const h = location.hash.replace('#','');
   if(h && DATA[h]) select(h);
+  else if(MUNIS.includes(h)) setMuni(h);
 }
 window.addEventListener('hashchange',handleHash);
 if(location.hash) handleHash();

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>新座・和光 PC充電スポットマップ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color:#e0e0e0;overflow:hidden}
+#map{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1}
+
+/* Header — compact */
+#header{position:fixed;top:0;left:0;right:0;z-index:1000;background:#16213eee;padding:10px 14px;display:flex;align-items:center;gap:12px;border-bottom:2px solid #e94560;backdrop-filter:blur(6px)}
+#header h1{font-size:1rem;color:#fff}
+#header span{font-size:.65rem;color:#aaa;display:none}
+
+/* Bottom sheet panel */
+#panel{position:fixed;bottom:0;left:0;right:0;z-index:1001;background:#16213e;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .3s ease;max-height:65vh;display:flex;flex-direction:column}
+#panel.open{transform:translateY(0)}
+#panel .handle{width:36px;height:4px;background:#555;border-radius:2px;margin:10px auto 0;flex-shrink:0;cursor:pointer}
+#panel .sheet-body{overflow-y:auto;flex:1;padding:0 0 20px;-webkit-overflow-scrolling:touch}
+
+/* List */
+#list h3{font-size:.8rem;color:#e94560;margin:12px 14px 6px;border-bottom:1px solid #333;padding-bottom:4px}
+#list .spot{margin:0 14px 8px;padding:10px 12px;background:#1a1a2e;border-radius:8px;cursor:pointer;border-left:3px solid #e94560;-webkit-tap-highlight-color:transparent}
+#list .spot:active{background:#0f3460}
+#list .spot .name{font-weight:bold;color:#fff;font-size:.85rem}
+#list .spot .walk{font-size:.7rem;color:#aaa;margin-top:2px}
+#list .spot .hl{font-size:.7rem;color:#ccc;margin-top:3px}
+
+/* Detail view — full overlay on mobile */
+#detail{display:none;padding:16px 14px 30px}
+#detail .back{font-size:.75rem;color:#e94560;cursor:pointer;margin-bottom:12px;display:inline-block;-webkit-tap-highlight-color:transparent}
+#detail .d-name{font-size:1.15rem;font-weight:bold;color:#fff;margin-bottom:6px}
+#detail .d-addr{font-size:.78rem;color:#aaa;margin-bottom:10px}
+#detail .d-tag{display:inline-block;font-size:.7rem;padding:3px 10px;border-radius:12px;margin-right:4px;margin-bottom:4px}
+#detail .d-walk{font-size:.8rem;color:#ff9800;margin:10px 0}
+#detail .d-desc{font-size:.82rem;color:#ccc;line-height:1.6;margin:10px 0}
+#detail .d-hours{font-size:.75rem;color:#aaa;margin-top:8px}
+#detail .d-link{display:inline-block;margin-top:12px;font-size:.75rem;color:#e94560;text-decoration:none;border:1px solid #e94560;padding:6px 14px;border-radius:6px;-webkit-tap-highlight-color:transparent}
+
+/* FAB — bottom-right */
+.fab{position:fixed;bottom:16px;right:16px;z-index:1002;background:#e94560;color:#fff;border:none;width:52px;height:52px;border-radius:50%;cursor:pointer;font-size:1.2rem;box-shadow:0 4px 12px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.95)}
+
+/* Legend — top-right, below header */
+
+/* Municipality filter bar */
+#munibar{position:fixed;top:44px;left:0;right:0;z-index:998;background:#16213eee;backdrop-filter:blur(6px);display:flex;gap:6px;padding:7px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #333}
+#munibar::-webkit-scrollbar{display:none}
+.mchip{flex:0 0 auto;font-size:.7rem;padding:5px 12px;border-radius:999px;background:#1a1a2e;border:1px solid #444;color:#aaa;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mchip.on{background:#e94560;color:#fff;border-color:#e94560}
+/* External links in sheet */
+#links{padding:4px 14px 16px}
+#links h3{font-size:.8rem;color:#e94560;margin:12px 0 8px;border-bottom:1px solid #333;padding-bottom:4px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px}
+.lrow a{font-size:.72rem;color:#e9c46a;border:1px solid #6f6420;border-radius:999px;padding:6px 12px;text-decoration:none;background:#1a1a2e}
+.lrow a:hover{background:#2a2a45;color:#fff}
+#legend{position:fixed;top:88px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.legend-chip{background:#16213ecc;border-radius:12px;padding:2px 8px;font-size:.55rem;display:flex;align-items:center;gap:3px;backdrop-filter:blur(4px);border:1px solid #333}
+.legend-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* Desktop overrides */
+@media(min-width:768px){
+  #header span{display:inline}
+  #panel{top:60px;bottom:auto;left:auto;right:10px;width:300px;max-height:calc(100vh - 80px);border-radius:8px;transform:none;display:none;flex-direction:column;border:1px solid #333}
+  #panel.open{display:flex}
+  #panel .handle{display:none}
+  #detail{padding:16px}
+  .fab{bottom:20px;right:20px}
+  #legend{top:92px;right:10px}
+  .legend-chip{font-size:.6rem;padding:3px 10px;flex-direction:row}
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>新座・和光 PC充電スポット</h1>
+    <span>新座市・和光市の PC充電・電源スポット（マクドナルド・コンビニ・公共施設）</span>
+  </div>
+</div>
+
+<div id="munibar">
+  <span class="mchip on" data-m="all" onclick="setMuni('all')">すべて</span>
+  <span class="mchip" data-m="niiza" onclick="setMuni('niiza')">新座市</span>
+  <span class="mchip" data-m="wako" onclick="setMuni('wako')">和光市</span>
+</div>
+
+<button class="fab" onclick="togglePanel()" id="fab">☰</button>
+
+<div id="panel">
+  <div class="handle" onclick="togglePanel()"></div>
+  <div class="sheet-body">
+    <div id="list">
+      <h3>🍔 マクドナルド</h3>
+      <div class="spot" data-muni="niiza" onclick="select('mac-niiza')"><div class="name">★ マクドナルド 新座ライフ店</div><div class="walk">新座駅 徒歩5分</div><div class="hl">新座市内で唯一コンセントありのマック</div></div>
+      <div class="spot" data-muni="wako" onclick="select('mac-wako254')"><div class="name">マクドナルド 254和光店</div><div class="walk">和光市駅 徒歩10分</div><div class="hl">254号線沿い・電源あり（要確認）</div></div>
+      <div class="spot" data-muni="wako" onclick="select('mac-wakosame')"><div class="name">マクドナルド 笹目通り和光店</div><div class="walk">西高島平駅 徒歩10分</div><div class="hl">笹目通り・電源ありとの情報</div></div>
+      <h3>🏪 コンビニ</h3>
+      <div class="spot" data-muni="niiza" onclick="select('lawson-niiza')"><div class="name">ローソン 新座野火止五丁目</div><div class="walk">新座駅 徒歩15分（バス可）</div><div class="hl">24h・イートイン・Free WiFi</div></div>
+      <h3>🏛 公共施設</h3>
+      <div class="spot" data-muni="niiza" onclick="select('lib-niiza')"><div class="name">新座市立中央図書館</div><div class="walk">新座駅 徒歩15分</div><div class="hl">自習室・電源実質OK</div></div>
+      <div class="spot" data-muni="niiza" onclick="select('cityhall-niiza')"><div class="name">新座市役所</div><div class="walk">新座駅 徒歩15分</div><div class="hl">要確認・図書館の隣</div></div>
+    </div>
+    <div id="detail"></div>
+
+        <div id="links">
+      <h3>🔗 外部リンク</h3>
+      <div class="lrow">
+        <a href="https://www.city.niiza.lg.jp/" target="_blank">新座市公式</a>
+        <a href="https://www.city.wako.lg.jp/" target="_blank">和光市公式</a>
+        <a href="https://github.com/bonsai/niiza-charge-map" target="_blank">旧 niiza-charge-map</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<script>
+const DATA = {
+  'mac-niiza': {
+    name:'★ マクドナルド 新座ライフ店',muni:'niiza',lat:35.8035,lng:139.5585,
+    addr:'新座市栗原4-12-25（ライフ新座店内）',walk:'新座駅 徒歩5分',
+    cat:'マクドナルド',color:'#e63946',
+    tags:['無料WiFi','電源あり','20席'],
+    desc:'新座市内で唯一コンセントが使えるマクドナルド。ライフ新座店の店内。20席ほど電源利用可。',
+    hours:'平日9:30-21:00 / 土日祝9:00-21:00',
+    url:'https://maps.google.com/maps?q=35.8035,139.5585&z=17&hl=ja'
+  },
+  'lawson-niiza': {
+    name:'ローソン 新座野火止五丁目',muni:'niiza',lat:35.7932,lng:139.5637,
+    addr:'新座市野火止5丁目',walk:'新座駅 徒歩15分（バス可）',
+    cat:'コンビニ',color:'#2a9d8f',
+    tags:['Free WiFi','電源あり','イートイン'],
+    desc:'Free WiFi・電源あり・イートイン完備の24時間営業。夜間の作業にも。',
+    hours:'24時間営業',
+    url:'https://maps.google.com/maps?q=35.7932,139.5637&z=17&hl=ja'
+  },
+  'lib-niiza': {
+    name:'新座市立中央図書館',muni:'niiza',lat:35.7934,lng:139.5651,
+    addr:'新座市野火止1-1-2',walk:'新座駅 徒歩15分',
+    cat:'公共施設',color:'#457b9d',
+    tags:['公衆WiFi','自習室','電源使える'],
+    desc:'自習室あり。電源は公式貸出不可だが実質利用OKとの情報。静かで集中向き。',
+    hours:'9:30-19:00（月曜休館）',
+    url:'https://maps.google.com/maps?q=35.7934,139.5651&z=17&hl=ja'
+  },
+  'cityhall-niiza': {
+    name:'新座市役所',muni:'niiza',lat:35.7936,lng:139.5654,
+    addr:'新座市野火止1-1-1',walk:'新座駅 徒歩15分',
+    cat:'公共施設',color:'#457b9d',
+    tags:['公衆WiFi','要確認'],
+    desc:'充電目的での利用は事前確認推奨。中央図書館のすぐ隣。',
+    hours:'平日9:00-16:30',
+    url:'https://maps.google.com/maps?q=35.7936,139.5654&z=17&hl=ja'
+  },
+  'mac-wako254': {
+    name:'マクドナルド 254和光店',muni:'wako',lat:35.7886,lng:139.6088,
+    addr:'和光市本町',walk:'和光市駅 徒歩10分',
+    cat:'マクドナルド',color:'#e63946',
+    tags:['電源あり','要確認'],
+    desc:'254号線沿いのマクドナルド。電源利用可（要確認）。',
+    hours:'要確認',
+    url:'https://maps.google.com/maps?q=35.7886,139.6088&z=17&hl=ja'
+  },
+  'mac-wakosame': {
+    name:'マクドナルド 笹目通り和光店',muni:'wako',lat:35.7856,lng:139.6165,
+    addr:'和光市白子',walk:'西高島平駅 徒歩10分',
+    cat:'マクドナルド',color:'#e63946',
+    tags:['電源あり','要確認'],
+    desc:'西高島平駅近く・笹目通り沿い。電源ありとの情報。',
+    hours:'要確認',
+    url:'https://maps.google.com/maps?q=35.7856,139.6165&z=17&hl=ja'
+  }
+};
+
+const map = L.map('map',{zoomControl:false,attributionControl:false}).setView([35.800,139.590],12);
+L.control.zoom({position:'bottomleft'}).addTo(map);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  maxZoom:19
+}).addTo(map);
+
+function icon(color,size=30){
+  return L.divIcon({
+    className:'',
+    html:`<div style="width:${size}px;height:${size}px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>`,
+    iconSize:[size,size],
+    iconAnchor:[size/2,size/2],
+    popupAnchor:[0,-size/2-4]
+  });
+}
+
+function togglePanel(){
+  const p=document.getElementById('panel');
+  const fab=document.getElementById('fab');
+  if(p.classList.contains('open')){
+    p.classList.remove('open');
+    fab.textContent='☰';
+    backToList();
+  }else{
+    p.classList.add('open');
+    fab.textContent='✕';
+    backToList();
+  }
+}
+
+function select(hash){
+  const s = DATA[hash];
+  if(!s) return;
+  location.hash = hash;
+  map.flyTo([s.lat,s.lng],17,{duration:.8});
+  showDetail(hash);
+  const p=document.getElementById('panel');
+  if(!p.classList.contains('open')){
+    p.classList.add('open');
+    document.getElementById('fab').textContent='✕';
+  }
+}
+
+function showDetail(hash){
+  const s = DATA[hash];
+  if(!s) return;
+  const tags = [
+    `<span class="d-tag" style="background:${s.color}33;color:${s.color};border:1px solid ${s.color}">${s.cat}</span>`
+  ];
+  if(s.temp) tags.push(`<span class="d-tag" style="background:#00bcd433;color:#00bcd4;border:1px solid #00bcd4">${s.temp}</span>`);
+  if(s.tags) s.tags.forEach(t=>{
+    let c='#e9c46a';
+    if(/wifi/i.test(t)) c='#2a9d8f';
+    else if(/24/i.test(t)) c='#e63946';
+    else if(/無料|free/i.test(t)) c='#38b000';
+    tags.push(`<span class="d-tag" style="background:${c}33;color:${c};border:1px solid ${c}">${t}</span>`);
+  });
+  document.getElementById('detail').innerHTML = `
+    <div class="back" onclick="backToList()">← 一覧に戻る</div>
+    <div class="d-name">${s.name}</div>
+    <div class="d-addr">${s.addr}</div>
+    <div>${tags.join('')}</div>
+    <div class="d-walk">🚶 ${s.walk}</div>
+    <div class="d-desc">${s.desc}</div>
+    <div class="d-hours">🕐 ${s.hours}</div>
+    ${s.url ? `<a class="d-link" href="${s.url}" target="_blank">Google Maps で見る →</a>` : ''}
+  `;
+  document.getElementById('list').style.display = 'none';
+  document.getElementById('detail').style.display = 'block';
+}
+
+function backToList(){
+  document.getElementById('detail').style.display = 'none';
+  document.getElementById('list').style.display = 'block';
+}
+
+// Stations
+[
+  {name:'新座駅',lat:35.803769,lng:139.556222},
+  {name:'志木駅',lat:35.822223,lng:139.575173},
+  {name:'朝霞台駅',lat:35.814460,lng:139.586689},
+  {name:'和光市駅',lat:35.788410,lng:139.612673},
+  {name:'西高島平駅',lat:35.791893,lng:139.645147}
+].forEach(s=>{
+  L.marker([s.lat,s.lng],{icon:icon('#607d8b',20)}).addTo(map)
+   .bindPopup(`<b>🚉 ${s.name}</b>`);
+});
+
+// Spot markers
+const markers = {};
+Object.entries(DATA).forEach(([hash,s])=>{
+  const size = hash==='mac-niiza' ? 36 : 30;
+  const marker = L.marker([s.lat,s.lng],{icon:icon(s.color,size)}).addTo(map);
+  markers[hash]=marker;
+  marker.on('click',()=>{
+    location.hash = hash;
+    map.flyTo([s.lat,s.lng],17,{duration:.8});
+    showDetail(hash);
+    const p=document.getElementById('panel');
+    if(!p.classList.contains('open')){
+      p.classList.add('open');
+      document.getElementById('fab').textContent='✕';
+    }
+  });
+});
+
+
+// Municipality filter
+let muniFilter='all';
+const MUNIS=['all','niiza','wako'];
+function setMuni(m){
+  muniFilter=m;
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));
+  document.querySelectorAll('.spot').forEach(el=>{
+    el.style.display=(m==='all'||el.dataset.muni===m)?'':'none';
+  });
+  Object.entries(DATA).forEach(([h,s])=>{
+    const show=(m==='all'||s.muni===m);
+    if(markers[h]) markers[h].setOpacity(show?1:0);
+  });
+}
+
+// Hash routing
+function handleHash(){
+  const h = location.hash.replace('#','');
+  if(h && DATA[h]) select(h);
+  else if(MUNIS.includes(h)) setMuni(h);
+}
+window.addEventListener('hashchange',handleHash);
+if(location.hash) handleHash();
+
+</script>
+</body>
+</html>
