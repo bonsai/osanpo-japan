@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>庄内 音楽・レコード・温泉・酒マップ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#1a1a2e;color:#e0e0e0;overflow:hidden}
+#map{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1}
+
+/* Header — compact */
+#header{position:fixed;top:0;left:0;right:0;z-index:1000;background:#16213eee;padding:10px 14px;display:flex;align-items:center;gap:12px;border-bottom:2px solid #e94560;backdrop-filter:blur(6px)}
+#header h1{font-size:1rem;color:#fff}
+#header span{font-size:.65rem;color:#aaa;display:none}
+
+/* Bottom sheet panel */
+#panel{position:fixed;bottom:0;left:0;right:0;z-index:1001;background:#16213e;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .3s ease;max-height:65vh;display:flex;flex-direction:column}
+#panel.open{transform:translateY(0)}
+#panel .handle{width:36px;height:4px;background:#555;border-radius:2px;margin:10px auto 0;flex-shrink:0;cursor:pointer}
+#panel .sheet-body{overflow-y:auto;flex:1;padding:0 0 20px;-webkit-overflow-scrolling:touch}
+
+/* List */
+#list h3{font-size:.8rem;color:#e94560;margin:12px 14px 6px;border-bottom:1px solid #333;padding-bottom:4px}
+#list .spot{margin:0 14px 8px;padding:10px 12px;background:#1a1a2e;border-radius:8px;cursor:pointer;border-left:3px solid #e94560;-webkit-tap-highlight-color:transparent}
+#list .spot:active{background:#0f3460}
+#list .spot .name{font-weight:bold;color:#fff;font-size:.85rem}
+#list .spot .walk{font-size:.7rem;color:#aaa;margin-top:2px}
+#list .spot .hl{font-size:.7rem;color:#ccc;margin-top:3px}
+
+/* Detail view — full overlay on mobile */
+#detail{display:none;padding:16px 14px 30px}
+#detail .back{font-size:.75rem;color:#e94560;cursor:pointer;margin-bottom:12px;display:inline-block;-webkit-tap-highlight-color:transparent}
+#detail .d-name{font-size:1.15rem;font-weight:bold;color:#fff;margin-bottom:6px}
+#detail .d-addr{font-size:.78rem;color:#aaa;margin-bottom:10px}
+#detail .d-tag{display:inline-block;font-size:.7rem;padding:3px 10px;border-radius:12px;margin-right:4px;margin-bottom:4px}
+#detail .d-walk{font-size:.8rem;color:#ff9800;margin:10px 0}
+#detail .d-desc{font-size:.82rem;color:#ccc;line-height:1.6;margin:10px 0}
+#detail .d-hours{font-size:.75rem;color:#aaa;margin-top:8px}
+#detail .d-link{display:inline-block;margin-top:12px;font-size:.75rem;color:#e94560;text-decoration:none;border:1px solid #e94560;padding:6px 14px;border-radius:6px;-webkit-tap-highlight-color:transparent}
+
+/* FAB — bottom-right */
+.fab{position:fixed;bottom:16px;right:16px;z-index:1002;background:#e94560;color:#fff;border:none;width:52px;height:52px;border-radius:50%;cursor:pointer;font-size:1.2rem;box-shadow:0 4px 12px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.95)}
+
+/* Legend — top-right, below header */
+#legend{position:fixed;top:50px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.legend-chip{background:#16213ecc;border-radius:12px;padding:2px 8px;font-size:.55rem;display:flex;align-items:center;gap:3px;backdrop-filter:blur(4px);border:1px solid #333}
+.legend-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* Desktop overrides */
+@media(min-width:768px){
+  #header span{display:inline}
+  #panel{top:60px;bottom:auto;left:auto;right:10px;width:300px;max-height:calc(100vh - 80px);border-radius:8px;transform:none;display:none;flex-direction:column;border:1px solid #333}
+  #panel.open{display:flex}
+  #panel .handle{display:none}
+  #detail{padding:16px}
+  .fab{bottom:20px;right:20px}
+  #legend{top:60px;right:10px}
+  .legend-chip{font-size:.6rem;padding:3px 10px;flex-direction:row}
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>庄内 音楽・レコード・温泉・酒マップ</h1>
+    <span>鶴岡・酒田・三川・庄内の DJバー・レコード・温泉・酒蔵 spots（車周遊推奨）</span>
+  </div>
+</div>
+
+<div id="legend">
+  <div class="legend-chip"><div class="legend-dot" style="background:#e94560"></div>おすすめ</div>
+  <div class="legend-chip"><div class="legend-dot" style="background:#ff9800"></div>ライブ・DJバー</div>
+  <div class="legend-chip"><div class="legend-dot" style="background:#9c27b0"></div>レコード</div>
+  <div class="legend-chip"><div class="legend-dot" style="background:#4caf50"></div>ワイン・酒蔵</div>
+  <div class="legend-chip"><div class="legend-dot" style="background:#00bcd4"></div>温泉</div>
+  <div class="legend-chip"><div class="legend-dot" style="background:#607d8b"></div>駅</div>
+</div>
+
+<button class="fab" onclick="togglePanel()" id="fab">☰</button>
+
+<div id="panel">
+  <div class="handle" onclick="togglePanel()"></div>
+  <div class="sheet-body">
+    <div id="list">
+<h3>🎵 ライブ・DJバー</h3>
+<div class="spot" onclick="select('wonder')"><div class="name">★ WONDER</div><div class="walk">鶴岡駅から車で約5分（本町・銀座通り）</div><div class="hl">DJブース</div></div>
+<div class="spot" onclick="select('nene')"><div class="name">Music Lounge ネネ</div><div class="walk">鶴岡駅から徒歩圏（昭和町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" onclick="select('backyard')"><div class="name">BAR BACKYARD</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" onclick="select('backyard2')"><div class="name">BAR BACKYARD SECOND</div><div class="walk">鶴岡駅から徒歩約5分（錦町）</div><div class="hl">ミュージックバー</div></div>
+<div class="spot" onclick="select('madera')"><div class="name">マデラ</div><div class="walk">鶴岡駅から徒歩1分</div><div class="hl">バー</div></div>
+<div class="spot" onclick="select('trash')"><div class="name">BAR TRASH</div><div class="walk">鶴岡駅から徒歩約5分（末広町）</div><div class="hl">ロック&ミュージックバー</div></div>
+<div class="spot" onclick="select('lux')"><div class="name">Music Bar LUX</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">DJバー</div></div>
+<div class="spot" onclick="select('musicfactory')"><div class="name">SAKATA MUSIC FACTORY</div><div class="walk">酒田駅から徒歩約10分（相生町）</div><div class="hl">ライブハウス</div></div>
+<div class="spot" onclick="select('zero')"><div class="name">Amusement Bar ZERO</div><div class="walk">酒田駅から徒歩約17分（中町）</div><div class="hl">アミューズメントバー</div></div>
+<h3>💿 レコード・オーディオ</h3>
+<div class="spot" onclick="select('cdbrain')"><div class="name">cd-brain records</div><div class="walk">鶴岡駅から車で約10分（美原町）</div><div class="hl">中古レコード</div></div>
+<div class="spot" onclick="select('nandaya')"><div class="name">なんだ屋</div><div class="walk">鶴岡駅裏（駅から徒歩約3分）</div><div class="hl">楽器店</div></div>
+<div class="spot" onclick="select('marumoto')"><div class="name">鳥海堂レコード店</div><div class="walk">酒田駅から徒歩約13分（中町）</div><div class="hl">レコード</div></div>
+<div class="spot" onclick="select('hardoff')"><div class="name">ハードオフ 酒田店</div><div class="walk">酒田駅から徒歩約23分（ゆたか）</div><div class="hl">リサイクルショップ</div></div>
+<h3>🍷 ワイン・酒蔵</h3>
+<div class="spot" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl"></div></div>
+<div class="spot" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
+<div class="spot" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl"></div></div>
+<div class="spot" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl"></div></div>
+<div class="spot" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl"></div></div>
+<div class="spot" onclick="select('gassanwine')"><div class="name">月山ワイン山ぶどう研究所</div><div class="walk">鶴岡駅から車で約20分（越中山）</div><div class="hl">全国でも珍しいJA系ワイナリー。山形県産ぶどうを中心に月山の</div></div>
+<div class="spot" onclick="select('fujishuzo')"><div class="name">冨士酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「栄光富士」「心鍵」の酒蔵。辛口でキレのある純米吟醸はワイン</div></div>
+<div class="spot" onclick="select('katohk')"><div class="name">加藤嘉八郎酒造</div><div class="walk">鶴岡駅から車で約10分（大山）</div><div class="hl">「ささの舞」の酒蔵。大山の酒蔵群の一角を占め、竹林に囲まれた</div></div>
+<div class="spot" onclick="select('hatsuhana')"><div class="name">初孫酒造資料館「蔵探訪館」</div><div class="walk">酒田駅から車で約15分（十里塚）</div><div class="hl">銘酒「初孫」の東北銘醸に併設された資料館。酒造りの工程をパネ</div></div>
+<div class="spot" onclick="select('tatenokawa')"><div class="name">楯の川酒造</div><div class="walk">酒田駅から車で約20分（山楯）</div><div class="hl">「楯野川」の酒蔵。全量純米大吟醸にこだわるフルーティな酒質で</div></div>
+<h3>♨️ 温泉</h3>
+<div class="spot" onclick="select('komaginoyu')"><div class="name">天然温泉 こまぎの湯</div><div class="walk">山形道 鶴岡ICから車で約5分</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" onclick="select('yunohama_kami')"><div class="name">湯野浜温泉 上区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
+<div class="spot" onclick="select('yunohama_shimo')"><div class="name">湯野浜温泉 下区公衆浴場</div><div class="walk">鶴岡駅からバス約40分（湯野浜温泉行）</div><div class="hl">共同浴場</div></div>
+<div class="spot" onclick="select('yudagawa_syomen')"><div class="name">湯田川温泉 正面の湯</div><div class="walk">鶴岡駅から湯田川温泉行バス約30分</div><div class="hl">共同浴場</div></div>
+<div class="spot" onclick="select('atsumi_syomen')"><div class="name">あつみ温泉 正面湯</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
+<div class="spot" onclick="select('atsumi_yunosato')"><div class="name">あつみ温泉 湯之里公衆浴場</div><div class="walk">JRあつみ温泉駅からバス約7分</div><div class="hl">共同浴場</div></div>
+<div class="spot" onclick="select('yupoka')"><div class="name">やまぶし温泉 ゆぽか</div><div class="walk">鶴岡駅から羽黒山方面バス約20分（ゆぽか下車）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" onclick="select('chokaisanso')"><div class="name">湯の台温泉 鳥海山荘</div><div class="walk">酒田駅から車で約40分（鳥海山麓）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" onclick="select('tatsugayu')"><div class="name">辰ヶ湯温泉 辰ヶ湯旅館</div><div class="walk">車推奨（酒田市山間部）</div><div class="hl">一軒宿</div></div>
+<div class="spot" onclick="select('aiaihirata')"><div class="name">悠々の杜温泉 アイアイひらた</div><div class="walk">酒田駅から車で約25分（平田地区）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" onclick="select('tada')"><div class="name">なの花温泉 田田</div><div class="walk">鶴岡駅から定期バス約15分（田田前下車）</div><div class="hl">日帰り温泉</div></div>
+<div class="spot" onclick="select('machiyu')"><div class="name">庄内町ギャラリー温泉 町湯</div><div class="walk">JR余目駅から車で約5分</div><div class="hl">源泉かけ流し</div></div>
+    </div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<script>
+const DATA = {
+  wonder: {
+    name:'WONDER（★おすすめ）',lat:38.726772,lng:139.830002,
+    addr:'山形県鶴岡市本町1丁目4-35 1階',walk:'鶴岡駅から車で約5分（本町・銀座通り）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'2026年1月に銀座通り（本町）にオープンしたアミューズメントバー。元メガネ店の建物をDIY改装し、天井のステンドグラスが残る。店内にダーツマシンとDJブースを備え、シーシャ・カラオケ・飲み放題も。最大50名収容、20名から貸切可。。🕐 19:00〜24:00／定休: 月・火曜',
+    hours:'19:00〜24:00',
+    url:'https://maps.google.com/maps?q=38.726772,139.830002&z=17&hl=ja'
+  },
+  nene: {
+    name:'Music Lounge ネネ',lat:38.726648,lng:139.834451,
+    addr:'山形県鶴岡市昭和町12-60 MKビル2F',walk:'鶴岡駅から徒歩圏（昭和町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'ミュージックラウンジ＆バー。平日は不定期、週末は金曜か土曜にDJを招いてプレイ。深夜のAFTER PROGRAM（開店1:00〜終了5:00）ではDJ TOIなどが出演。VIPルーム完備、貸切予約歓迎。。🕐 18:00〜翌3:00（月・火・木）／翌5:00（金・土）／定休: 水曜／📞 050-8883-8861',
+    hours:'18:00〜翌3:00（月・火・木）／翌5:00（金・土）',
+    url:'https://maps.google.com/maps?q=38.726648,139.834451&z=17&hl=ja'
+  },
+  backyard: {
+    name:'BAR BACKYARD',lat:38.738367,lng:139.830938,
+    addr:'山形県鶴岡市錦町13-5 ヤマザキビル2F',walk:'鶴岡駅から徒歩約5分（錦町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'鶴岡駅前の北欧風隠れ家ミュージックバー。幅広い世代が訪れる人気店で、DJプレイ帰りのミュージシャンが立ち寄ることも。21:00オープンの夜更かし営業。。🕐 21:00〜翌3:00（金・土は翌5:00）／定休: 月・火曜／📞 0235-26-0277',
+    hours:'21:00〜翌3:00（金・土は翌5:00）',
+    url:'https://maps.google.com/maps?q=38.738367,139.830938&z=17&hl=ja'
+  },
+  backyard2: {
+    name:'BAR BACKYARD SECOND',lat:38.738367,lng:139.830938,
+    addr:'山形県鶴岡市錦町12-1 2階',walk:'鶴岡駅から徒歩約5分（錦町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'BAR BACKYARDの2号店として2024年にオープン。本店より早い19:00スタートで、2次会はもちろんファーストドリンクにも。駐車場2台。。🕐 19:00〜翌3:00／定休: 日曜',
+    hours:'19:00〜翌3:00',
+    url:'https://maps.google.com/maps?q=38.738367,139.830938&z=17&hl=ja'
+  },
+  madera: {
+    name:'マデラ',lat:38.739099,lng:139.838086,
+    addr:'山形県鶴岡市末広町6-5 2F',walk:'鶴岡駅から徒歩1分',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'鶴岡駅から徒歩1分の駅前バー。DJイベント出演後のアーティストも立ち寄る音楽好きの集まる店として知られる。タピオカなどのメニューも。。🕐 営業時間は要確認／定休: 要確認',
+    hours:'営業時間は要確認',
+    url:'https://maps.google.com/maps?q=38.739099,139.838086&z=17&hl=ja'
+  },
+  trash: {
+    name:'BAR TRASH',lat:38.739099,lng:139.838086,
+    addr:'山形県鶴岡市末広町11-47',walk:'鶴岡駅から徒歩約5分（末広町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'鶴岡のROCK &amp; MUSIC BAR。週末は月1回アコースティックライブを開催。ライブスケジュールはブログ（bb-baby.jugem.jp）で公開。。🕐 19:00〜翌2:00／定休: 火曜／📞 0235-25-8892',
+    hours:'19:00〜翌2:00',
+    url:'https://maps.google.com/maps?q=38.739099,139.838086&z=17&hl=ja'
+  },
+  lux: {
+    name:'Music Bar LUX',lat:38.920972,lng:139.841458,
+    addr:'山形県酒田市中町3丁目4-28 北村ビル2F',walk:'酒田駅から徒歩約17分（中町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'酒田市中町の音楽バー。DJ CHILL主催イベント「BOOZER」をはじめ、全国のDJが出演するイベントの会場となっている。ラグジュアリーなステージが特徴。酒田駅から徒歩約17分。。📞 0234-31-8822',
+    hours:'',
+    url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
+  },
+  musicfactory: {
+    name:'SAKATA MUSIC FACTORY',lat:38.92033,lng:139.842364,
+    addr:'山形県酒田市相生町2-1-6',walk:'酒田駅から徒歩約10分（相生町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'2004年設立の酒田市初の大規模ライブハウス（250名収容）。バンドライブのほかクラブ・DJイベント、アコースティックライブ、ホールレンタルに対応。2024年には20周年記念イベントでDJ CHARIやDJ PMXが来演。。🕐 15:00〜24:00（イベント時変動）／定休: 要確認／📞 0234-24-8502',
+    hours:'15:00〜24:00（イベント時変動）',
+    url:'https://maps.google.com/maps?q=38.92033,139.842364&z=17&hl=ja'
+  },
+  zero: {
+    name:'Amusement Bar ZERO',lat:38.920972,lng:139.841458,
+    addr:'山形県酒田市中町3-2-8 阿部興産ビルB1',walk:'酒田駅から徒歩約17分（中町）',
+    cat:'ライブ・DJバー',color:'#ff9800',
+    desc:'ダーツ・カラオケなどを備えたアミューズメントバー。チャージ1,000円、ダーツ投げ放題1,500円（※料金は調査時点）。INコイン対応。。🕐 20:00〜LAST／定休: 月曜／📞 0234-22-0830',
+    hours:'20:00〜LAST',
+    url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
+  },
+  cdbrain: {
+    name:'cd-brain records',lat:38.719329,lng:139.818219,
+    addr:'山形県鶴岡市美原町5-57',walk:'鶴岡駅から車で約10分（美原町）',
+    cat:'レコード・オーディオ',color:'#9c27b0',
+    desc:'鶴岡の中古レコード専門店。出荷前に盤面をクリーニングしてから発送してくれる丁寧な店。買取にも対応し、海外発送も可能（We Ship to Worldwide）。X: @cdbrainrecords。🕐 12:00〜20:00／定休: 火曜／📞 0235-64-1102',
+    hours:'12:00〜20:00',
+    url:'https://maps.google.com/maps?q=38.719329,139.818219&z=17&hl=ja'
+  },
+  nandaya: {
+    name:'なんだ屋',lat:38.740049,lng:139.835975,
+    addr:'山形県鶴岡市（鶴岡駅裏）',walk:'鶴岡駅裏（駅から徒歩約3分）',
+    cat:'レコード・オーディオ',color:'#9c27b0',
+    desc:'楽器の販売・買取・修理を行う店。楽器以外にもオーディオ・レコード・古道具の買取・販売に対応。2019年12月に鶴岡駅前から駅裏へ移転。オンラインストア（BASE）でも販売。',
+    hours:'',
+    url:'https://maps.google.com/maps?q=38.740049,139.835975&z=17&hl=ja'
+  },
+  marumoto: {
+    name:'鳥海堂レコード店',lat:38.920972,lng:139.841458,
+    addr:'山形県酒田市中町1丁目4-11',walk:'酒田駅から徒歩約13分（中町）',
+    cat:'レコード・オーディオ',color:'#9c27b0',
+    desc:'酒田中町にあるレコード・CD店。東芝系の老舗で、昭和から続く酒田の音文化を支えてきた。※営業状況は要確認。。📞 0234-24-0259',
+    hours:'',
+    url:'https://maps.google.com/maps?q=38.920972,139.841458&z=17&hl=ja'
+  },
+  hardoff: {
+    name:'ハードオフ 酒田店',lat:38.938195,lng:139.84566,
+    addr:'山形県酒田市ゆたか2-1-10',walk:'酒田駅から徒歩約23分（ゆたか）',
+    cat:'レコード・オーディオ',color:'#9c27b0',
+    desc:'中古リサイクルショップ。CD・レコードの販売・買取があり、ジャンク盤や掘り出し物を探すのにおすすめ。酒田みなとICから酒田駅方向へ車で約10分。。🕐 営業時間は要確認／定休: 要確認／📞 0234-35-1820',
+    hours:'営業時間は要確認',
+    url:'https://maps.google.com/maps?q=38.938195,139.84566&z=17&hl=ja'
+  },
+  komaginoyu: {
+    name:'天然温泉 こまぎの湯',lat:38.712,lng:139.822265,
+    addr:'山形県鶴岡市日枝字小真木原88-1',walk:'山形道 鶴岡ICから車で約5分',
+    cat:'温泉',color:'#00bcd4',
+    desc:'地下1,500mから湧出する「美人・美肌の湯」が楽しめる日帰り温泉。ドライブイン「庄内おばこの里」に併設。入浴料 大人650円・小学生270円。駐車場200台。。🕐 6:00〜21:00（最終入浴20:30）／定休: 毎月第2水曜／📞 0235-35-0234',
+    hours:'6:00〜21:00（最終入浴20:30）',
+    url:'https://maps.google.com/maps?q=38.712,139.822265&z=17&hl=ja'
+  },
+  yunohama_kami: {
+    name:'湯野浜温泉 上区公衆浴場',lat:38.775076,lng:139.756491,
+    addr:'山形県鶴岡市湯野浜一丁目6-1',walk:'鶴岡駅からバス約40分（湯野浜温泉行）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'源泉かけ流しの公衆浴場。入浴料 中学生以上290円・小学生110円（2025年7月より）。朝湯（6:00〜7:00）は400円・小学生220円。泉質はナトリウム・カルシウム-塩化物温泉。海水浴帰りにも。。🕐 10:00〜21:30（受付21:00まで）／朝湯6:00〜7:00／定休: 第2・4火曜／📞 0235-76-4960',
+    hours:'10:00〜21:30（受付21:00まで）／朝湯6:00〜7:00',
+    url:'https://maps.google.com/maps?q=38.775076,139.756491&z=17&hl=ja'
+  },
+  yunohama_shimo: {
+    name:'湯野浜温泉 下区公衆浴場',lat:38.775076,lng:139.756491,
+    addr:'山形県鶴岡市湯野浜1-1-7 コスパ内',walk:'鶴岡駅からバス約40分（湯野浜温泉行）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'湯野浜温泉街の共同浴場。入浴料 中学生以上290円・小学生110円、朝湯400円。ナトリウム・カルシウム-塩化物温泉の源泉かけ流し。。🕐 10:00〜21:30（受付21:00まで）／朝湯6:00〜7:00／定休: 第2・4火曜（要確認）',
+    hours:'10:00〜21:30（受付21:00まで）／朝湯6:00〜7:00',
+    url:'https://maps.google.com/maps?q=38.775076,139.756491&z=17&hl=ja'
+  },
+  yudagawa_syomen: {
+    name:'湯田川温泉 正面の湯',lat:38.696364,lng:139.766495,
+    addr:'山形県鶴岡市湯田川温泉（九兵衛旅館前）',walk:'鶴岡駅から湯田川温泉行バス約30分',
+    cat:'温泉',color:'#00bcd4',
+    desc:'「鶴岡の奥座敷」湯田川温泉の路地裏にある隠れた共同浴場。入浴料300円（小学生以上・未就学児無料）。鍵は近くの船見商店や旅館で受け取る昔ながらの方式。硫酸塩泉。近くに無料の足湯も。。🕐 7:30〜8:30／11:00〜19:00／定休: 年中無休（11:00まで清掃時間）／📞 0235-35-4111',
+    hours:'7:30〜8:30／11:00〜19:00',
+    url:'https://maps.google.com/maps?q=38.696364,139.766495&z=17&hl=ja'
+  },
+  atsumi_syomen: {
+    name:'あつみ温泉 正面湯',lat:38.613163,lng:139.618002,
+    addr:'山形県鶴岡市湯温海（あつみ温泉街）',walk:'JRあつみ温泉駅からバス約7分',
+    cat:'温泉',color:'#00bcd4',
+    desc:'開湯千年のあつみ温泉街の共同浴場。入浴料300円。素朴な外観の「激アツの湯」が特徴。隣接する「下の湯」も300円。。🕐 6:00〜8:00／11:00〜22:00／定休: 無休／📞 0235-43-3547',
+    hours:'6:00〜8:00／11:00〜22:00',
+    url:'https://maps.google.com/maps?q=38.613163,139.618002&z=17&hl=ja'
+  },
+  atsumi_yunosato: {
+    name:'あつみ温泉 湯之里公衆浴場',lat:38.613163,lng:139.618002,
+    addr:'山形県鶴岡市湯温海（あつみ温泉街）',walk:'JRあつみ温泉駅からバス約7分',
+    cat:'温泉',color:'#00bcd4',
+    desc:'あつみ温泉で最安の共同浴場。入浴料200円（共同浴場を維持する協力金・料金箱制）。温泉街の外れにポツンと佇む素朴な湯。。🕐 14:00〜22:00／定休: 要確認',
+    hours:'14:00〜22:00',
+    url:'https://maps.google.com/maps?q=38.613163,139.618002&z=17&hl=ja'
+  },
+  yupoka: {
+    name:'やまぶし温泉 ゆぽか',lat:38.713934,lng:139.875485,
+    addr:'山形県鶴岡市羽黒町後田字谷地田188',walk:'鶴岡駅から羽黒山方面バス約20分（ゆぽか下車）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'羽黒山参道近くの日帰り温泉。入浴料 大人500円・小学生220円。家庭風呂付き個室（1,400〜2,000円/2時間）も。源泉62.2℃のナトリウム・カルシウム塩化物泉。。🕐 6:00〜22:00／定休: 第3木曜／📞 0235-62-4855',
+    hours:'6:00〜22:00',
+    url:'https://maps.google.com/maps?q=38.713934,139.875485&z=17&hl=ja'
+  },
+  chokaisanso: {
+    name:'湯の台温泉 鳥海山荘',lat:39.017263,lng:140.033422,
+    addr:'山形県酒田市草津湯ノ台66-1',walk:'酒田駅から車で約40分（鳥海山麓）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'鳥海山麓・湯の台温泉の日帰り入浴。入浴料520円。天然温泉・露天風呂・サウナ・休憩所・食事処あり。駐車場30台。。🕐 営業時間は要確認／定休: 要確認',
+    hours:'営業時間は要確認',
+    url:'https://maps.google.com/maps?q=39.017263,140.033422&z=17&hl=ja'
+  },
+  tatsugayu: {
+    name:'辰ヶ湯温泉 辰ヶ湯旅館',lat:38.864301,lng:139.976199,
+    addr:'山形県酒田市土渕湯之沢56',walk:'車推奨（酒田市山間部）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'酒田市の山間部に佇む一軒宿の温泉。日帰り入浴 大人400円・小学生200円。単純硫黄泉で、山菜料理が好評。静かな保養・静養に向く。。🕐 日帰り入浴は要確認（13:00〜等）／定休: 要確認／📞 0234-62-2147',
+    hours:'日帰り入浴は要確認（13:00〜等）',
+    url:'https://maps.google.com/maps?q=38.864301,139.976199&z=17&hl=ja'
+  },
+  aiaihirata: {
+    name:'悠々の杜温泉 アイアイひらた',lat:38.904488,lng:139.945679,
+    addr:'山形県酒田市山楯字南山32-4',walk:'酒田駅から車で約25分（平田地区）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'庄内平野を一望する日帰り温泉。入浴料 大人520円・小学生200円。含鉄・よう素-ナトリウム-塩化物強塩温泉。露天風呂・サウナあり。地元食材の食事処「南麓」も人気。。🕐 8:30〜21:00頃（要確認）／定休: 要確認／📞 0234-61-7520',
+    hours:'8:30〜21:00頃（要確認）',
+    url:'https://maps.google.com/maps?q=38.904488,139.945679&z=17&hl=ja'
+  },
+  tada: {
+    name:'なの花温泉 田田',lat:38.778262,lng:139.853388,
+    addr:'山形県東田川郡三川町大字横山堤172-1',walk:'鶴岡駅から定期バス約15分（田田前下車）',
+    cat:'温泉',color:'#00bcd4',
+    desc:'道の駅「庄内みかわ」に隣接する「いろり火の里」内の温泉。無色透明の食塩泉と茶褐色の強食塩泉、泉質の異なる2本の源泉を大小の浴槽に別々に引く。入浴料 大人450円・小学生170円・幼児無料。。🕐 6:00〜21:30（最終受付20:45）／定休: 第3水曜（6:00〜17:00）／📞 0235-66-5300',
+    hours:'6:00〜21:30（最終受付20:45）',
+    url:'https://maps.google.com/maps?q=38.778262,139.853388&z=17&hl=ja'
+  },
+  machiyu: {
+    name:'庄内町ギャラリー温泉 町湯',lat:38.844224,lng:139.911508,
+    addr:'山形県東田川郡庄内町余目字土堤下35番地2',walk:'JR余目駅から車で約5分',
+    cat:'温泉',color:'#00bcd4',
+    desc:'源泉かけ流しの町営温泉とギャラリーが一体になった施設。入浴料 大人560円・小学生280円・未就学児無料。オートロウリュあり。大広間利用料250円。。🕐 9:00〜21:00（最終入館20:30）／定休: 毎月第2水曜・元日／📞 0234-43-2222',
+    hours:'9:00〜21:00（最終入館20:30）',
+    url:'https://maps.google.com/maps?q=38.844224,139.911508&z=17&hl=ja'
+  },
+  gassanwine: {
+    name:'月山ワイン山ぶどう研究所',lat:38.644,lng:139.858,
+    addr:'山形県鶴岡市越中山字名平3-1',walk:'鶴岡駅から車で約20分（越中山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'全国でも珍しいJA系ワイナリー。山形県産ぶどうを中心に月山の雪どけ水で醸すワインはフルーティ。見学・試飲・直売あり（要予約の場合あり）。。🕐 営業時間は要確認（10:00〜16:00頃）／定休: 要確認／📞 0235-53-2789',
+    hours:'営業時間は要確認（10:00〜16:00頃）',
+    url:'https://maps.google.com/maps?q=38.644,139.858&z=17&hl=ja'
+  },
+  fujishuzo: {
+    name:'冨士酒造',lat:38.729,lng:139.844,
+    addr:'山形県鶴岡市大山3丁目32番48号',walk:'鶴岡駅から車で約10分（大山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「栄光富士」「心鍵」の酒蔵。辛口でキレのある純米吟醸はワイン感覚でも楽しめると人気。鶴岡酒蔵めぐりの定番ルート（大山地区）。。🕐 蔵見学・売店は要確認／定休: 要確認／📞 0235-33-3200',
+    hours:'蔵見学・売店は要確認',
+    url:'https://maps.google.com/maps?q=38.729,139.844&z=17&hl=ja'
+  },
+  katohk: {
+    name:'加藤嘉八郎酒造',lat:38.729,lng:139.842,
+    addr:'山形県鶴岡市大山三丁目1-38',walk:'鶴岡駅から車で約10分（大山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「ささの舞」の酒蔵。大山の酒蔵群の一角を占め、竹林に囲まれた風情ある蔵。出羽三山の御神酒酵母を宿す仕込みが特徴。。🕐 見学・売店は要確認／定休: 要確認／📞 0235-33-3715',
+    hours:'見学・売店は要確認',
+    url:'https://maps.google.com/maps?q=38.729,139.842&z=17&hl=ja'
+  },
+  hatsuhana: {
+    name:'初孫酒造資料館「蔵探訪館」',lat:38.895,lng:139.843,
+    addr:'山形県酒田市十里塚字村東山125-3',walk:'酒田駅から車で約15分（十里塚）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'銘酒「初孫」の東北銘醸に併設された資料館。酒造りの工程をパネル・映像・酒樽で解説。酒田駅から車で約15分。。🕐 10:00〜16:30／定休: 月曜・冬期休館（12/1〜1/20）／📞 0234-31-2320',
+    hours:'10:00〜16:30',
+    url:'https://maps.google.com/maps?q=38.895,139.843&z=17&hl=ja'
+  },
+  tatenokawa: {
+    name:'楯の川酒造',lat:38.9,lng:139.95,
+    addr:'山形県酒田市山楯字清水田27',walk:'酒田駅から車で約20分（山楯）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「楯野川」の酒蔵。全量純米大吟醸にこだわるフルーティな酒質で、海外でも人気。酒蔵見学・試飲に対応（要事前連絡の場合あり）。。🕐 10:00〜16:00／定休: 土・日曜（要確認）／📞 0234-62-2422',
+    hours:'10:00〜16:00',
+    url:'https://maps.google.com/maps?q=38.9,139.95&z=17&hl=ja'
+  },
+  gassanwine: {
+    name:'月山ワイン山ぶどう研究所',lat:38.644,lng:139.858,
+    addr:'山形県鶴岡市越中山字名平3-1',walk:'鶴岡駅から車で約20分（越中山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'全国でも珍しいJA系ワイナリー。山形県産ぶどうを中心に月山の雪どけ水で醸すワインはフルーティ。見学・試飲・直売あり（要予約の場合あり）。。🕐 営業時間は要確認（10:00〜16:00頃）／定休: 要確認／📞 0235-53-2789',
+    hours:'営業時間は要確認（10:00〜16:00頃）',
+    url:'https://maps.google.com/maps?q=38.644,139.858&z=17&hl=ja'
+  },
+  fujishuzo: {
+    name:'冨士酒造',lat:38.729,lng:139.844,
+    addr:'山形県鶴岡市大山3丁目32番48号',walk:'鶴岡駅から車で約10分（大山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「栄光富士」「心鍵」の酒蔵。辛口でキレのある純米吟醸はワイン感覚でも楽しめると人気。鶴岡酒蔵めぐりの定番ルート（大山地区）。。🕐 蔵見学・売店は要確認／定休: 要確認／📞 0235-33-3200',
+    hours:'蔵見学・売店は要確認',
+    url:'https://maps.google.com/maps?q=38.729,139.844&z=17&hl=ja'
+  },
+  katohk: {
+    name:'加藤嘉八郎酒造',lat:38.729,lng:139.842,
+    addr:'山形県鶴岡市大山三丁目1-38',walk:'鶴岡駅から車で約10分（大山）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「ささの舞」の酒蔵。大山の酒蔵群の一角を占め、竹林に囲まれた風情ある蔵。出羽三山の御神酒酵母を宿す仕込みが特徴。。🕐 見学・売店は要確認／定休: 要確認／📞 0235-33-3715',
+    hours:'見学・売店は要確認',
+    url:'https://maps.google.com/maps?q=38.729,139.842&z=17&hl=ja'
+  },
+  hatsuhana: {
+    name:'初孫酒造資料館「蔵探訪館」',lat:38.895,lng:139.843,
+    addr:'山形県酒田市十里塚字村東山125-3',walk:'酒田駅から車で約15分（十里塚）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'銘酒「初孫」の東北銘醸に併設された資料館。酒造りの工程をパネル・映像・酒樽で解説。酒田駅から車で約15分。。🕐 10:00〜16:30／定休: 月曜・冬期休館（12/1〜1/20）／📞 0234-31-2320',
+    hours:'10:00〜16:30',
+    url:'https://maps.google.com/maps?q=38.895,139.843&z=17&hl=ja'
+  },
+  tatenokawa: {
+    name:'楯の川酒造',lat:38.9,lng:139.95,
+    addr:'山形県酒田市山楯字清水田27',walk:'酒田駅から車で約20分（山楯）',
+    cat:'ワイン・酒蔵',color:'#4caf50',
+    desc:'「楯野川」の酒蔵。全量純米大吟醸にこだわるフルーティな酒質で、海外でも人気。酒蔵見学・試飲に対応（要事前連絡の場合あり）。。🕐 10:00〜16:00／定休: 土・日曜（要確認）／📞 0234-62-2422',
+    hours:'10:00〜16:00',
+    url:'https://maps.google.com/maps?q=38.9,139.95&z=17&hl=ja'
+  }
+};
+
+const map = L.map('map',{zoomControl:false,attributionControl:false}).setView([38.82,139.87],10);
+L.control.zoom({position:'bottomleft'}).addTo(map);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  maxZoom:19
+}).addTo(map);
+
+function icon(color,size=30){
+  return L.divIcon({
+    className:'',
+    html:`<div style="width:${size}px;height:${size}px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>`,
+    iconSize:[size,size],
+    iconAnchor:[size/2,size/2],
+    popupAnchor:[0,-size/2-4]
+  });
+}
+
+function togglePanel(){
+  const p=document.getElementById('panel');
+  const fab=document.getElementById('fab');
+  if(p.classList.contains('open')){
+    p.classList.remove('open');
+    fab.textContent='☰';
+    backToList();
+  }else{
+    p.classList.add('open');
+    fab.textContent='✕';
+    backToList();
+  }
+}
+
+function select(hash){
+  const s = DATA[hash];
+  if(!s) return;
+  location.hash = hash;
+  map.flyTo([s.lat,s.lng],17,{duration:.8});
+  showDetail(hash);
+  const p=document.getElementById('panel');
+  if(!p.classList.contains('open')){
+    p.classList.add('open');
+    document.getElementById('fab').textContent='✕';
+  }
+}
+
+function showDetail(hash){
+  const s = DATA[hash];
+  if(!s) return;
+  const tags = [
+    `<span class="d-tag" style="background:${s.color}33;color:${s.color};border:1px solid ${s.color}">${s.cat}</span>`
+  ];
+  if(s.temp) tags.push(`<span class="d-tag" style="background:#00bcd433;color:#00bcd4;border:1px solid #00bcd4">${s.temp}</span>`);
+  document.getElementById('detail').innerHTML = `
+    <div class="back" onclick="backToList()">← 一覧に戻る</div>
+    <div class="d-name">${s.name}</div>
+    <div class="d-addr">${s.addr}</div>
+    <div>${tags.join('')}</div>
+    <div class="d-walk">🚶 ${s.walk}</div>
+    <div class="d-desc">${s.desc}</div>
+    <div class="d-hours">🕐 ${s.hours}</div>
+    ${s.url ? `<a class="d-link" href="${s.url}" target="_blank">Google Maps で見る →</a>` : ''}
+  `;
+  document.getElementById('list').style.display = 'none';
+  document.getElementById('detail').style.display = 'block';
+}
+
+function backToList(){
+  document.getElementById('detail').style.display = 'none';
+  document.getElementById('list').style.display = 'block';
+}
+
+// Stations
+[
+  {name:'鶴岡駅',lat:38.740049,lng:139.835975},
+  {name:'酒田駅',lat:38.922,lng:139.846092},
+  {name:'余目駅',lat:38.844001,lng:139.911393},
+  {name:'あつみ温泉駅',lat:38.624436,lng:139.587716}
+].forEach(s=>{
+  L.marker([s.lat,s.lng],{icon:icon('#607d8b',20)}).addTo(map)
+   .bindPopup(`<b>🚉 ${s.name}</b>`);
+});
+
+// Spot markers
+Object.entries(DATA).forEach(([hash,s])=>{
+  const size = hash==='tournez' ? 36 : 30;
+  const marker = L.marker([s.lat,s.lng],{icon:icon(s.color,size)}).addTo(map);
+  marker.on('click',()=>{
+    location.hash = hash;
+    map.flyTo([s.lat,s.lng],17,{duration:.8});
+    showDetail(hash);
+    const p=document.getElementById('panel');
+    if(!p.classList.contains('open')){
+      p.classList.add('open');
+      document.getElementById('fab').textContent='✕';
+    }
+  });
+});
+
+// Hash routing
+function handleHash(){
+  const h = location.hash.replace('#','');
+  if(h && DATA[h]) select(h);
+}
+window.addEventListener('hashchange',handleHash);
+if(location.hash) handleHash();
+
+</script>
+</body>
+</html>
