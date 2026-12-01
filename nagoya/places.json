@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "project": "osanpo-japan",
+  "region": "nagoya",
+  "updated_at": "2026-12-02",
+  "categories": {
+    "mobility": { "label": "移動・交通", "color": "yellow" },
+    "food": { "label": "飲食", "color": "orange" },
+    "records": { "label": "レコード店", "color": "red" },
+    "culture": { "label": "文化・歴史", "color": "purple" },
+    "nature": { "label": "公園・自然", "color": "green" },
+    "entertainment": { "label": "音楽・娯楽", "color": "blue" },
+    "lodging": { "label": "宿泊", "color": "pink" }
+  },
+  "places": [
+    {
+      "id": "nagoya-musicfirst",
+      "name": "ミュージックファースト",
+      "category": "records",
+      "color": "red",
+      "address": "愛知県名古屋市中区栄3丁目23-12 ハイライク栄ハイツ2F",
+      "latitude": null,
+      "longitude": null,
+      "opening_hours": "11:00-20:00",
+      "url": "https://www.musicfirst.biz/shop/",
+      "source": "https://www.musicfirst.biz/shop/",
+      "verification_status": "previously_confirmed",
+      "verified_at": "2026-12-02",
+      "notes": "営業時間・所在地は前段の調査結果を引き継ぎ。座標は未取得。"
+    },
+    {
+      "id": "nagoya-futabakan",
+      "name": "文化のみち二葉館（旧川上貞奴邸）",
+      "category": "culture",
+      "color": "purple",
+      "address": "愛知県名古屋市東区橦木町3丁目23",
+      "latitude": null,
+      "longitude": null,
+      "opening_hours": "10:00-17:00",
+      "url": "https://www.futabakan.jp/",
+      "source": "https://www.futabakan.jp/",
+      "verification_status": "previously_confirmed",
+      "verified_at": "2026-12-02",
+      "notes": "正式名称・所在地・開館時間は前段の調査結果を引き継ぎ。座標は未取得。"
+    },
+    {
+      "id": "nagoya-face-records-chunichi",
+      "name": "フェイスレコード名古屋中日ビル店",
+      "category": "records",
+      "color": "red",
+      "address": "愛知県名古屋市中区栄4丁目1番1号 中日ビル2F",
+      "latitude": null,
+      "longitude": null,
+      "opening_hours": "10:00-20:00",
+      "url": "https://nagoya.facerecords.com/",
+      "source": "https://nagoya.facerecords.com/",
+      "verification_status": "official_page_verified",
+      "verified_at": "2026-12-02",
+      "notes": "定休日は商業施設に準拠。座標は未取得。"
+    }
+  ]
+}
